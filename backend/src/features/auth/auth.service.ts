@@ -9,13 +9,11 @@ import { InjectModel } from '@nestjs/mongoose';
 import * as bcrypt from 'bcrypt';
 import { randomUUID } from 'node:crypto';
 import { Model, mongo } from 'mongoose';
-import {
-  User,
-  UserDocument,
-  UserRole,
-} from '../../users/schemas/user.schema';
+import { ImageMetadata } from '../../common/schemas/image-metadata.schema';
+import { User, UserDocument, UserRole } from '../../users/schemas/user.schema';
 import { LoginDto } from './dto/login.dto';
 import { SignupDto } from './dto/signup.dto';
+import { JwtPayload } from './interfaces/jwt-payload.interface';
 
 const PASSWORD_SALT_ROUNDS = 12;
 const NFC_CODE_GENERATION_ATTEMPTS = 5;
@@ -25,17 +23,11 @@ export interface SignupResult {
   name: string;
   email: string;
   phone?: string;
-  profileImage?: string;
+  profileImage?: ImageMetadata;
   nfcCode: string;
   role: UserRole;
   createdAt: Date;
   updatedAt: Date;
-}
-
-interface JwtPayload {
-  userId: string;
-  email: string;
-  role: UserRole;
 }
 
 export interface LoginResult {
@@ -69,7 +61,11 @@ export class AuthService {
       PASSWORD_SALT_ROUNDS,
     );
 
-    for (let attempt = 0; attempt < NFC_CODE_GENERATION_ATTEMPTS; attempt += 1) {
+    for (
+      let attempt = 0;
+      attempt < NFC_CODE_GENERATION_ATTEMPTS;
+      attempt += 1
+    ) {
       const nfcCode = await this.generateUniqueNfcCode();
 
       try {
