@@ -1,5 +1,9 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose';
 import { HydratedDocument } from 'mongoose';
+import {
+  ImageMetadata,
+  ImageMetadataSchema,
+} from '../../common/schemas/image-metadata.schema';
 
 export enum UserRole {
   USER = 'USER',
@@ -44,11 +48,8 @@ export class User {
   })
   phone?: string;
 
-  @Prop({
-    trim: true,
-    maxlength: 2048,
-  })
-  profileImage?: string;
+  @Prop({ type: ImageMetadataSchema })
+  profileImage?: ImageMetadata;
 
   @Prop({
     required: true,
